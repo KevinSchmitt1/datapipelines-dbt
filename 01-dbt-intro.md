@@ -180,15 +180,16 @@ with engine.begin() as conn:
 first_batch = True
 for batch in parquet_file.iter_batches(batch_size=50000):
     df = batch.to_pandas()
-    df.to_sql(
-        "yellow_taxi",
-        engine,
-        schema="public",
-        if_exists="replace" if first_batch else "append",
-        index=False,
-        method="multi",
-        chunksize=5000,
-    )
+    with engine.begin() as conn:
+        df.to_sql(
+            "yellow_taxi",
+            conn,
+            schema="public",
+            if_exists="replace" if first_batch else "append",
+            index=False,
+            method="multi",
+            chunksize=5000,
+        )
     first_batch = False
 
 with engine.begin() as conn:
